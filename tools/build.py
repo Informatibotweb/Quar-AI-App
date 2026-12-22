@@ -10,7 +10,7 @@ JDK = pathlib.Path.home() / "tools" / "jdk17" / "bin"
 SDK = pathlib.Path.home() / "tools" / "android-sdk"
 BT = SDK / "build-tools" / "35.0.0"
 ANDROID_JAR = SDK / "platforms" / "android-35" / "android.jar"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 def run(cmd, **kw):
     print("+", " ".join(str(c) for c in cmd))
@@ -96,6 +96,7 @@ def main():
     shutil.copytree(BUILD / "core", jar_dir)
     shutil.copytree(BUILD / "desktop", jar_dir, dirs_exist_ok=True)
     shutil.copy(ROOT / "icon.png", jar_dir / "icon.png")  # logo dentro il jar per la UI desktop
+    shutil.copy(ROOT / "web" / "index.html", jar_dir / "index.html")  # pagina Quar integrata, visibile offline
     manifest = BUILD / "MANIFEST.MF"
     manifest.write_text("Main-Class: app.nexiquar.quar.desktop.Main\n")
     jar = BUILD / "quar-ai.jar"
@@ -127,10 +128,13 @@ def build_android():
     # risorse + manifest
     run([BT / "aapt2", "compile", "--dir", ROOT / "android" / "res", "-o", out / "res.zip"])
     unsigned = out / "unsigned.apk"
-    run([BT / "aapt2", "link", "-o", unsigned, "-I", ANDROID_JAR,
+    assets = ROOT / "android" / "assets"
+    assets.mkdir(exist_ok=True)
+    shutil.copy(ROOT / "web" / "index.html", assets / "index.html")
+    run([BT / "aapt2", "link", "-o", unsigned, "-I", ANDROID_JAR, "-A", assets,
          "--manifest", ROOT / "android" / "AndroidManifest.xml",
          "--min-sdk-version", "26", "--target-sdk-version", "35",
-         "--version-code", "1", "--version-name", VERSION, out / "res.zip"])
+         "--version-code", "2", "--version-name", VERSION, out / "res.zip"])
     # aggiungi classes.dex
     with zipfile.ZipFile(unsigned, "a", zipfile.ZIP_DEFLATED) as z:
         z.write(out / "classes.dex", "classes.dex")
@@ -153,6 +157,7 @@ def build_linux(jar):
     stage.mkdir(parents=True)
     copy_jre(jre("linux", "x64"), stage / "runtime")
     shutil.copy(jar, stage / "quar-ai.jar")
+    shutil.copy(ROOT / "web" / "index.html", stage / "index.html")
     shutil.copy(ROOT / "icon.png", stage / "icon.png")
     launcher = stage / "quar-ai"
     launcher.write_text('#!/bin/sh\nSELF="$(readlink -f "$0" 2>/dev/null || echo "$0")"\nDIR="$(CDPATH= cd -- "$(dirname -- "$SELF")" && pwd)"\nexec "$DIR/runtime/bin/java" -jar "$DIR/quar-ai.jar" "$@"\n')
@@ -226,6 +231,7 @@ def build_windows(jar):
     stage.mkdir(parents=True)
     copy_jre(jre("windows", "x64"), stage / "runtime")
     shutil.copy(jar, stage / "quar-ai.jar")
+    shutil.copy(ROOT / "web" / "index.html", stage / "index.html")
     shutil.copy(ROOT / "icon.png", stage / "icon.png")
     shutil.copy(ROOT / "icon.ico", stage / "QuarAI.ico")
     (stage / "QuarAI.bat").write_text(
@@ -248,6 +254,7 @@ def build_macos(jar):
         (contents / "MacOS").mkdir(parents=True)
         (contents / "Resources").mkdir(parents=True)
         shutil.copy(jar, contents / "Resources" / "quar-ai.jar")
+        shutil.copy(ROOT / "web" / "index.html", contents / "Resources" / "index.html")
         shutil.copy(ROOT / "icon.png", contents / "Resources" / "icon.png")
         shutil.copy(ROOT / "icon.icns", contents / "Resources" / "QuarAI.icns")
         copy_jre(jre("mac", arch), contents / "Resources" / "runtime")
