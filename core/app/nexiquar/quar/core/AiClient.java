@@ -102,6 +102,13 @@ public final class AiClient {
         return out;
     }
 
+    public void useNexiAgent() {
+        spaceName = "NexiAgent";
+        spaceBase = NEXIAGENT_SPACE;
+        endpoint = "chat";
+        discover();
+    }
+
     public void useSpace(String id, String title) {
         spaceName = title;
         spaceBase = "https://" + id.toLowerCase().replace("/", "-").replace("_", "-").replace(".", "-") + ".hf.space";
