@@ -1,8 +1,11 @@
 # Quar AI — app nativa Nexiquar
 
-App **nativa** (niente browser, niente WebView) per **Linux, Windows, Android,
-macOS Intel e macOS Apple Silicon**. Stessa Quar AI del sito, come vera app:
-UI Swing desktop / Activity Android, core Java condiviso, runtime incluso.
+App per **Linux, Windows, Android, macOS Intel e macOS Apple Silicon**.
+La vera pagina Quar (`index.html` del repo Nexiquar-Quar-AI, ripulita dalle
+chiavi hardcoded e dai CDN) è **integrata nell'app**: su Android è
+l'interfaccia, su desktop si apre dal pulsante "Pagina Quar (offline)".
+**Offline la pagina si vede intera con le chat locali; l'AI risponde solo
+quando torna internet** (banner nella pagina e pillola 📴 su desktop).
 
 ## Funzioni
 - **NexiAgent**: AI ufficiale Nexiquar (nucleo da zero + moduli gratuiti),
@@ -15,9 +18,10 @@ UI Swing desktop / Activity Android, core Java condiviso, runtime incluso.
 - **☁ File Nexiquar Cloud**: picker dei tuoi file Drive, download e
   decifratura AES-256-GCM sul dispositivo, testo estratto (txt/md/csv/json/
   html/docx/pptx/xlsx/odt/ods/odp) e allegato alla domanda per l'AI.
-- **Liquid Glass**: aurora, pannelli vetro con riflessi/bordo luminoso
-  (Android: backdrop blur reale dal motore Glass delle Mini), logo liquid
-  glass senza sfondo nero ovunque.
+- **Liquid Glass vero**: aurora, backdrop blur reale (CSS `backdrop-filter`
+  nella pagina integrata; su desktop ogni pannello campiona e sfoca
+  l'aurora dietro di sé), bordi stondati ovunque, riflessi speculari,
+  logo liquid glass senza sfondo nero.
 
 ## Download
 Release GitHub `Informatibotweb/Quar-AI-App`:
